@@ -238,11 +238,11 @@ export function Roster(props: Props): JSX.Element {
     clearTimeout(leaveTimer.current)
     setNavHover(false)
   }
-  function closeSearch(): void {
+  function closeSearch(restoreFocus = true): void {
     setSearchQuery('')
     setSearchOpen(false)
     if (canFloat) closeFloat()
-    searchButtonRef.current?.focus()
+    if (restoreFocus) searchButtonRef.current?.focus()
   }
   function toggleSearch(): void {
     if (searchOpen) {
@@ -252,6 +252,16 @@ export function Roster(props: Props): JSX.Element {
     if (collapsed && !canFloat) onSetCollapsed(false)
     setSearchOpen(true)
   }
+  useEffect(() => {
+    if (!searchOpen) return
+    function onOutsidePointerDown(event: PointerEvent): void {
+      if (event.target instanceof Node && !asideRef.current?.contains(event.target)) {
+        closeSearch(false)
+      }
+    }
+    document.addEventListener('pointerdown', onOutsidePointerDown, true)
+    return () => document.removeEventListener('pointerdown', onOutsidePointerDown, true)
+  }, [searchOpen, canFloat])
   // Grouping applies in both the expanded nav and the collapsed rail — same
   // session order AND group headers — so the two views stay aligned. The rail
   // just renders each header compactly (truncated title + underline; the count

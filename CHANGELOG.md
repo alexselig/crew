@@ -3,10 +3,13 @@
 All notable changes to Crew are documented here. Crew is a macOS menu-bar app for
 running and supervising multiple AI CLI agent sessions at a glance.
 
-## 0.7.15 — 2026-11-17
+## 0.7.15 — 2026-12-09
 
 ### Fixed
 
+- **Clicking outside sidebar search dismisses it.** A floating navigation pane
+  retracts too, without stealing focus from the control you clicked. Pinned
+  sidebars stay open, and moving the pointer away does not interrupt typing.
 - **Loading a saved set no longer replaces an existing session.** Running
   agents keep their terminal, input, and shutdown ownership instead of becoming
   invisible background processes. Sleeping sessions keep their current notes
