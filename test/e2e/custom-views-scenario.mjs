@@ -130,7 +130,7 @@ export async function runCustomViewsRelaunchScenario({ page, preparePage, relaun
   )
   checks.push('custom-view selection and order persist across relaunch')
 
-  await page.getByRole('button', { name: 'Edit view' }).click()
+  await page.getByRole('menuitem', { name: 'Edit view' }).click()
   await page
     .locator(
       `.custom-view-organizer__ranked-card[data-session-id="${queueAlpha.id}"] [data-drag-handle]`
@@ -159,7 +159,7 @@ export async function runCustomViewsRelaunchScenario({ page, preparePage, relaun
   )
 
   await page.locator('.roster__toolbar [title="Choose session view"]').click()
-  await page.getByRole('button', { name: 'Edit view' }).click()
+  await page.getByRole('menuitem', { name: 'Edit view' }).click()
   page.once('dialog', (dialog) => void dialog.accept())
   await page.getByRole('button', { name: 'Delete view' }).click()
   await page.waitForSelector('.custom-view-organizer', { state: 'detached', timeout: 5000 })

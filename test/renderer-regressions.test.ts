@@ -390,6 +390,51 @@ describe.skipIf(skipBrowserTests)('renderer state and input regressions (isolate
     }
   })
 
+  it('nav search dismisses on an outside click without taking focus from the clicked control', async () => {
+    const page = await open('nav-float')
+    try {
+      await page.evaluate(() => {
+        const button = document.createElement('button')
+        button.textContent = 'Outside search target'
+        button.style.cssText = 'position:fixed;left:900px;top:100px'
+        document.querySelector('.app')!.append(button)
+      })
+      const search = page.getByRole('button', { name: 'Search sessions', exact: true })
+      const input = page.getByRole('searchbox', { name: 'Search sessions', exact: true })
+      const outside = page.getByRole('button', { name: 'Outside search target', exact: true })
+      await search.click({ timeout: 1500 })
+      await input.fill('a9')
+      await outside.click()
+
+      await page.waitForFunction(() => !document.querySelector('.roster__search'), undefined, { timeout: 1500 })
+      expect(await expanded(page)).toBe(false)
+      expect(await search.getAttribute('aria-expanded')).toBe('false')
+      expect(await outside.evaluate((el) => el === document.activeElement)).toBe(true)
+      await search.click()
+      expect(await input.inputValue()).toBe('')
+    } finally {
+      await page.close()
+    }
+  })
+
+  it('nav search dismisses on an outside click without collapsing a pinned sidebar', async () => {
+    const page = await open('nav-search')
+    try {
+      const search = page.getByRole('button', { name: 'Search sessions', exact: true })
+      const input = page.getByRole('searchbox', { name: 'Search sessions', exact: true })
+      await search.click({ timeout: 1500 })
+      await input.fill('skill')
+      await page.locator('.gridview .tile[data-session-id="a1"]').click()
+
+      await page.waitForFunction(() => !document.querySelector('.roster__search'), undefined, { timeout: 1500 })
+      expect(await page.locator('.roster.roster--collapsed').count()).toBe(0)
+      expect(await page.locator('.roster .card').count()).toBe(2)
+      expect(await search.evaluate((el) => el === document.activeElement)).toBe(false)
+    } finally {
+      await page.close()
+    }
+  })
+
   it('nav search fits the footer controls inside a narrow sidebar', async () => {
     const page = await open('nav-search')
     try {
